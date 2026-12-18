@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { database } from '../database.mjs';
 import { exchange } from '../src/service.ts';
-import { match, parseStock, samples } from '../src/model.ts';
+import { match, parseStock, samples, suggestions } from '../src/model.ts';
 
 test('search normalizes part numbers and dimensions', () => {
   for (const query of ['6205 2rs', '62052RS', '25x52', 'ball bearing', 'Hingna'])
@@ -69,4 +69,30 @@ test('private response, selection, authorization and handoff', async (t) => {
   await ask(bob, close, 409);
   await ask(alice, close);
   assert.ok((await ask(bob))[0].closed);
+});
+
+test('request suggestions compare exact codes and exclude unsuitable sources', () => {
+  const need = {
+    ...samples[0],
+    mine: true,
+    kind: 'request',
+    demo: false,
+    quantity: 3,
+    code: '6205 2rs',
+  };
+  const supply = { ...samples[0], demo: false };
+  const distant = { ...supply, area: 'MIHAN' };
+  const alternatives = [
+    distant,
+    samples[0],
+    supply,
+    { ...supply, mine: true },
+    { ...supply, closed: 1 },
+    { ...supply, accepted: 'matched' },
+    { ...supply, quantity: 1 },
+    { ...supply, code: '6205-ZZ' },
+  ];
+  assert.deepEqual(suggestions(need, alternatives), [supply, distant]);
+  assert.deepEqual(suggestions({ ...need, closed: 1 }, alternatives), []);
+  assert.deepEqual(suggestions({ ...need, mine: false }, alternatives), []);
 });

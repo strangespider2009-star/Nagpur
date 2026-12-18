@@ -41,14 +41,15 @@ export function Publish({
   initial,
   act,
   busy,
-}: Actions & { kind: Post['kind']; initial: string }) {
+  template,
+}: Actions & { template: Post | null; kind: Post['kind']; initial: string }) {
   const stock = kind === 'stock';
   const [multi, setMulti] = useState(false);
   const [csv, setCsv] = useState('');
   const [review, setReview] = useState<Item[]>([]);
   const [error, setError] = useState('');
   const [cat, setCat] = useState<Category | ''>(
-    inferCategory(initial) === 'Other' ? '' : inferCategory(initial),
+    template?.category || (inferCategory(initial) === 'Other' ? '' : inferCategory(initial)),
   );
   const [name, setName] = useState(initial);
   const [manual, setManual] = useState(false);
@@ -233,7 +234,12 @@ export function Publish({
             <div className="pair">
               <label>
                 Part number (optional)
-                <input name="code" maxLength={64} placeholder="e.g. 6205-2RS" />
+                <input
+                  name="code"
+                  defaultValue={template?.code}
+                  maxLength={64}
+                  placeholder="e.g. 6205-2RS"
+                />
               </label>
               <label>
                 Quantity
@@ -273,6 +279,7 @@ export function Publish({
               Specifications (optional)
               <textarea
                 name="details"
+                defaultValue={template?.details}
                 rows={2}
                 maxLength={500}
                 placeholder="Dimensions, voltage, brand or collection notes"
@@ -335,7 +342,15 @@ export function Detail({
   busy,
   save,
   request,
-}: Actions & { p: Post; save: ReactNode; request: () => void }) {
+  matches,
+  open,
+}: Actions & {
+  p: Post;
+  matches: Post[];
+  open: (p: Post) => void;
+  save: ReactNode;
+  request: () => void;
+}) {
   const [error, setError] = useState('');
   const [respond, setRespond] = useState(false);
   const [confirm, setConfirm] = useState('');
@@ -413,6 +428,25 @@ export function Detail({
               )}
             </div>
           ) : null}
+          {matches.length > 0 && (
+            <div className="suggestions">
+              <h3>Possible stock matches</h3>
+              <p className="hint">
+                Check specifications before arranging pickup. Close the original request once you source
+                the part.
+              </p>
+              {matches.slice(0, 4).map((item) => (
+                <button key={item.id} onClick={() => open(item)}>
+                  <strong>
+                    {item.code || item.name} · {item.quantity} units
+                  </strong>
+                  <span>
+                    {item.company} · {rangeLabel(distance(p.area, item))}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
           {p.mine ? (
             <>
               <h3>Replies ({p.replies.length})</h3>

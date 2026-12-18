@@ -35,6 +35,7 @@ import {
   conditions,
   samples,
   match,
+  suggestions,
   distance,
   picture,
   since,
@@ -146,6 +147,7 @@ function Brand() {
 export default function Exchange() {
   const [page, setPage] = useState<Page>('find');
   const [panel, setPanel] = useState<Panel>(null);
+  const [template, setTemplate] = useState<Post | null>(null);
   const [area, setArea] = useState<Area>(areas[0]);
   const [saved, setSaved] = useState<string[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
@@ -221,6 +223,10 @@ export default function Exchange() {
     setSort(sorts[0]);
     setTab('All activity');
   }
+  function requestPart(part: Post | null = null) {
+    setTemplate(part);
+    setPanel('request');
+  }
   function go(dest: Page) {
     setPanel(null);
     reset();
@@ -247,7 +253,7 @@ export default function Exchange() {
     if (!panel) setToast(next.includes(id) ? 'Part saved' : 'Removed from saved parts');
   }
   function find(value: string) {
-    reset();
+    setLimit(8);
     setQuery(value.trim());
     setSearch(value.trim());
     requestAnimationFrame(() => results.current?.scrollIntoView({ block: 'start' }));
@@ -373,6 +379,7 @@ export default function Exchange() {
           ? p.urgency
           : 'In stock';
     const image = picture(p.category);
+    const candidates = activity ? suggestions(p, posts).length : 0;
     return (
       <article className={'part' + (request ? ' request' : '')} key={p.id} onPointerMove={highlight}>
         <button
@@ -406,6 +413,11 @@ export default function Exchange() {
             <span className="dotsep">·</span>
             {rangeLabel(nearby(p))}
           </p>
+          {candidates > 0 && (
+            <div className="match-note">
+              {candidates} possible stock {candidates === 1 ? 'match' : 'matches'}
+            </div>
+          )}
           <div className="card-foot">
             <span>{p.demo ? 'Sample listing' : since(p.created, time)}</span>
             <span>
@@ -481,7 +493,13 @@ export default function Exchange() {
                 <div className="popular">
                   <span>Popular</span>
                   {examples.map((q) => (
-                    <button key={q} onClick={() => find(q)}>
+                    <button
+                      key={q}
+                      onClick={() => {
+                        reset();
+                        find(q);
+                      }}
+                    >
                       {q}
                     </button>
                   ))}
@@ -497,7 +515,10 @@ export default function Exchange() {
                   />
                   <button
                     className="callout one"
-                    onClick={() => find('6205-2RS')}
+                    onClick={() => {
+                      reset();
+                      find('6205-2RS');
+                    }}
                     aria-label="Search for bearing 6205-2RS"
                   >
                     <span>6205-2RS</span>
@@ -506,7 +527,10 @@ export default function Exchange() {
                   </button>
                   <button
                     className="callout two"
-                    onClick={() => find('Bearings')}
+                    onClick={() => {
+                      reset();
+                      find('Bearings');
+                    }}
                     aria-label="Browse ball bearings"
                   >
                     <span>Ball bearing</span>
@@ -531,7 +555,7 @@ export default function Exchange() {
               <div className="row">
                 <h1>{pages[page]}</h1>
                 {board ? (
-                  <button className="btn primary" onClick={() => setPanel('request')}>
+                  <button className="btn primary" onClick={() => requestPart()}>
                     <Plus />
                     Post request
                   </button>
@@ -676,7 +700,7 @@ export default function Exchange() {
                   <button className="btn outline" onClick={reset}>
                     Clear filters
                   </button>
-                  <button className="btn dark" onClick={() => setPanel('request')}>
+                  <button className="btn dark" onClick={() => requestPart()}>
                     Post a request
                   </button>
                 </div>
@@ -699,7 +723,7 @@ export default function Exchange() {
                 <h3>Can’t find the right part?</h3>
                 <p>Post your requirements for local suppliers to answer.</p>
               </div>
-              <button className="btn dark" onClick={() => setPanel('request')}>
+              <button className="btn dark" onClick={() => requestPart()}>
                 <Plus />
                 Post a request
               </button>
@@ -742,20 +766,20 @@ export default function Exchange() {
           {selected ? (
             <Detail
               p={selected}
+              matches={suggestions(selected, posts)}
+              open={setPanel}
               area={area}
               act={act}
               busy={busy}
               save={saveButton(selected)}
-              request={() => {
-                setQuery(selected.code || selected.name);
-                setPanel('request');
-              }}
+              request={() => requestPart(selected)}
             />
           ) : panel === 'stock' || panel === 'request' ? (
             <Publish
               kind={panel}
               area={area}
-              initial={panel === 'request' ? query : ''}
+              initial={panel === 'request' ? template?.name || query : ''}
+              template={panel === 'request' ? template : null}
               act={act}
               busy={busy}
             />
@@ -790,7 +814,7 @@ export default function Exchange() {
                 <MapPin />
                 {area}
               </button>
-              <button onClick={() => setPanel('request')}>
+              <button onClick={() => requestPart()}>
                 <Plus />
                 Post a request
               </button>

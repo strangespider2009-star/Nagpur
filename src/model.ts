@@ -348,3 +348,29 @@ export function parseStock(input: string): Item[] {
     };
   });
 }
+
+// Prefer part numbers. Only fall back to a name match if one side lacks a code.
+// Never suggest a sample or a listing owned by the requester as a real source.
+export function suggestions(request: Post, feed: Post[]) {
+  if (!request.mine || request.kind !== 'request' || request.accepted || request.closed) return [];
+  const required = compact(request.code);
+  return feed
+    .filter((stock) => {
+      if (
+        stock.kind !== 'stock' ||
+        stock.demo ||
+        stock.mine ||
+        stock.closed ||
+        stock.accepted ||
+        stock.quantity < request.quantity
+      )
+        return false;
+      const listed = compact(stock.code);
+      if (listed && required) return listed === required;
+      if (listed && compact(request.name) === listed) return true;
+      if (required && compact(stock.name) === required) return true;
+      const name = compact(request.name);
+      return name.length > 3 && name === compact(stock.name);
+    })
+    .sort((a, b) => distance(request.area, a) - distance(request.area, b));
+}

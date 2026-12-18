@@ -31,6 +31,8 @@ The production build compiles the React interface with Vite after type checking.
 4. In the first window, open **My activity**. The feed refreshes every 20 seconds, on focus and on manual refresh. Choose the reply and confirm. The post leaves the open board and the selected supplier can see the factory’s contact.
 5. Coordinate pickup outside the app. The owner can then mark the handoff complete. The same process works from a stock listing through **Request pickup**.
 
+Open your own request in **My activity** to see possible nearby stock matches. The app compares normalized part numbers, checks available units, and ranks eligible listings by area. A name match is used when a code is missing. Confirm compatibility with the supplier.
+
 Sample listings illustrate the interface and never accept replies. Hide them under **Filters** to see only user posts. Photos illustrate categories. Distances are rough area estimates used for sorting. Confirm stock, fit, condition, identity and the collection point directly with the other party.
 
 ## Stock import
