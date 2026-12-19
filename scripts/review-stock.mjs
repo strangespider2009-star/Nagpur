@@ -20,7 +20,11 @@ function review(items) {
   items.forEach((part, index) => {
     const item = index + 1;
     const key = part.code.toLowerCase().replace(/\s+/g, '');
-    if (!key) return;
+    if (part.category === 'Other') warnings.push({ item, reason: 'check-category' });
+    if (!key) {
+      warnings.push({ item, reason: 'missing-code' });
+      return;
+    }
     if (codes.has(key)) {
       warnings.push({ item, reason: 'repeated-code', firstItem: codes.get(key) });
     } else {

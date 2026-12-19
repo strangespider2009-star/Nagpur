@@ -70,3 +70,14 @@ test('the checker links duplicates to the first matching item without dropping l
   ]);
   assert.equal(report.items[0].code, 'A 01');
 });
+
+test('review warnings use item numbers independent of the optional header', () => {
+  const run = check(['-'], 'Name,Code\nBearing,\nSpacer,\nSpindle,SP-7');
+  assert.equal(run.status, 0, run.stderr);
+  assert.deepEqual(JSON.parse(run.stdout).warnings, [
+    { item: 1, reason: 'missing-code' },
+    { item: 2, reason: 'check-category' },
+    { item: 2, reason: 'missing-code' },
+    { item: 3, reason: 'check-category' },
+  ]);
+});
