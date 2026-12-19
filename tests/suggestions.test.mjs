@@ -23,3 +23,11 @@ test('a code in the name column can match a structured part number', () => {
   assert.deepEqual(suggestions(handwrittenNeed, [stock]), [stock]);
   assert.deepEqual(suggestions(need, [handwrittenStock]), [handwrittenStock]);
 });
+
+test('name-only matches ignore separators but not missing words or very short names', () => {
+  const named = { ...stock, code: '', name: 'DRIVE-BEARING' };
+  const vague = { ...named, name: 'Bearing' };
+  assert.deepEqual(suggestions(need, [named, vague]), [named]);
+  const short = { ...named, name: 'Kit' };
+  assert.deepEqual(suggestions({ ...need, name: 'Kit', code: '' }, [short]), []);
+});
