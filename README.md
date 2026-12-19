@@ -23,6 +23,18 @@ npm start
 
 The production build compiles the React interface with Vite after type checking. The Node server serves the built client, handles the exchange API and initializes SQLite automatically. A static file host alone won't run the shared exchange.
 
+## Guides and checks
+
+- [Supplier import guide](docs/import.md) includes CSV, spreadsheet and paper examples, plus help with line errors and repeated codes.
+- [Release checks](docs/checks.md) cover cursor highlighting, reduced motion, mobile navigation, offline recovery and a two-profile pickup rehearsal.
+- [Exchange API](docs/api.md) describes the feed, publication format, contact visibility and reservation rules.
+
+To inspect a stock file locally before opening the website, run the preview from the repository root. It prints a JSON report and leaves the exchange untouched.
+
+```sh
+node scripts/review-stock.mjs examples/stock.csv
+```
+
 ## Try a complete handoff
 
 1. Open the app in two separate browser profiles, for example a normal window and a private window. Each receives a separate random workspace key.
@@ -69,6 +81,6 @@ Missing quantities default to one and imported condition is unspecified. For rec
 - `src/model.ts` contains search normalization, CSV parsing, area estimates and labelled samples.
 - `src/service.ts` provides validation, state changes and per-user response filtering.
 - `database.mjs`, `schema.sql` and `server.mjs` provide the local SQL adapter and HTTP server.
-- `tests/exchange.test.mjs` exercises search, import, access boundaries and the handoff lifecycle.
+- [Automated tests](tests/) exercise imports, search, suggestions, catalogue assets, SQLite transactions, exchange actions and the offline preview.
 
 Inter is self-hosted under the [SIL Open Font License](public/inter-LICENSE.txt). Interface icons use Lucide. Product images are generated illustrations.
