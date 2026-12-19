@@ -144,3 +144,15 @@ test('server assigns the identity and initial state even for a reused draft', as
   assert.deepEqual(post.replies, []);
   assert.equal((await ask(shop))[0].mine, false);
 });
+
+test('an observer sees the same listing without contact or internal owner data', async (t) => {
+  const { plant, visitor, ask } = pilot(t);
+  await ask(plant, listing());
+  const [{ contact, mine, ...shared }] = await ask(plant);
+  assert.equal(contact, listing().contact);
+  assert.equal(mine, true);
+  assert.ok(!Object.hasOwn(shared, 'owner'));
+  const board = await ask(visitor);
+  assert.deepEqual(board, [{ ...shared, mine: false }]);
+  assert.ok(!JSON.stringify(board).includes(plant));
+});
