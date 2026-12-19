@@ -24,3 +24,13 @@ test('a missing or incomplete workspace key blocks reads and writes', async (t) 
   }
   assert.deepEqual(await ask(plant), []);
 });
+
+test('unsupported methods produce a method error with no state change', async (t) => {
+  const { plant, ask, send } = pilot(t);
+  await ask(plant, listing());
+  const before = await ask(plant);
+  const response = await send(plant, { method: 'PUT', body: JSON.stringify(listing()) });
+  assert.equal(response.status, 405);
+  assert.match((await response.json()).error, /method/i);
+  assert.deepEqual(await ask(plant), before);
+});
