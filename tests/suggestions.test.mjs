@@ -53,3 +53,12 @@ test('the request location determines ranking without mutating the shared feed',
   assert.deepEqual(suggestions({ ...need, area: 'Wadi' }, feed), [stock, local]);
   assert.equal(feed[0], stock);
 });
+
+test('an earlier suggestion disappears as soon as another buyer reserves it', () => {
+  const alternate = { ...stock, area: 'Butibori MIDC' };
+  const nearby = { ...stock, area: 'MIHAN' };
+  assert.deepEqual(suggestions(need, [nearby, alternate]), [nearby, alternate]);
+  const reserved = { ...nearby, accepted: 'reply-id' };
+  assert.deepEqual(suggestions(need, [reserved, alternate]), [alternate]);
+  assert.deepEqual(suggestions(need, [{ ...reserved, closed: 42 }]), []);
+});
