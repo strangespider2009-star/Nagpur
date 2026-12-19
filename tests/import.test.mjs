@@ -100,3 +100,14 @@ test('empty imports do not create placeholder listings', () => {
   assert.throws(() => parseStock('Part name,Model,Count'), /between 1 and 25/);
   assert.throws(() => parseStock('Item,SKU,Qty\n,,6'), /line 2/);
 });
+
+test('the longest permitted stock fields survive without truncation', () => {
+  const fields = ['A'.repeat(90), 'B'.repeat(64), '1', 'C'.repeat(500)];
+  const [part] = parseStock(fields.join(','));
+  assert.deepEqual([part.name, part.code, part.details], [fields[0], fields[1], fields[3]]);
+  for (const at of [0, 1, 3]) {
+    const copy = [...fields];
+    copy[at] += 'x';
+    assert.throws(() => parseStock(copy.join(',')), /line 1/);
+  }
+});
