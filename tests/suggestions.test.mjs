@@ -16,3 +16,10 @@ test('a matching part code is sufficient but a conflicting suffix rules a listin
   const prefix = { ...stock, name: need.name, code: '6205' };
   assert.deepEqual(suggestions(need, [prefix, different, stock]), [stock]);
 });
+
+test('a code in the name column can match a structured part number', () => {
+  const handwrittenNeed = { ...need, code: '', name: '62052rs' };
+  const handwrittenStock = { ...stock, code: '', name: '6205 / 2RS' };
+  assert.deepEqual(suggestions(handwrittenNeed, [stock]), [stock]);
+  assert.deepEqual(suggestions(need, [handwrittenStock]), [handwrittenStock]);
+});
