@@ -44,3 +44,15 @@ test('a Devanagari query finds the named supplier, not every record', () => {
   assert.ok(match(supplier, '  उद्योग  '));
   assert.equal(match(sensor, 'उद्योग'), false);
 });
+
+test('a private message or contact is not a public search term', () => {
+  const listing = {
+    ...sensor,
+    contact: 'dispatch@example.org',
+    replies: [{ message: 'Collect at the canteen', contact: 'desk@example.org' }],
+  };
+  for (const query of ['dispatch', 'example.org', 'canteen', 'desk']) {
+    assert.equal(match(listing, query), false, query);
+  }
+  assert.ok(match(listing, 'Orbit'));
+});
