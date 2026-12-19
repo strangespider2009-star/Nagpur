@@ -94,3 +94,23 @@ test('bound values preserve exact notes and distinguish similar SKUs', async (t)
   assert.equal(rows.length, 1);
   assert.deepEqual(JSON.parse(rows[0].body), { note });
 });
+
+test('a second connection sees both the listing and its later closure', async () => {
+  const { dir, path } = scratchFile();
+  const connections = [];
+  try {
+    const db = database(path);
+    connections.push(db);
+    const reader = database(path);
+    connections.push(reader);
+    const open = () => reader.read(['SELECT id FROM posts WHERE closed IS NULL']);
+    assert.deepEqual(await open(), []);
+    await db.write([insert('coupling')]);
+    assert.equal((await open())[0].id, 'coupling');
+    await db.write([['UPDATE posts SET closed=? WHERE id=?', 3, 'coupling']]);
+    assert.deepEqual(await open(), []);
+  } finally {
+    for (const db of connections) db.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
