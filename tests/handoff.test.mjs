@@ -153,3 +153,16 @@ test('a pickup request reserves the whole stock post with the supplier as owner'
   await ask(shop, { action: 'close', post: stock.id });
   assert.ok((await ask(plant))[0].closed);
 });
+
+test('a malformed post ID gets a form error and a missing UUID gets a conflict', async (t) => {
+  const { ask, plant, shop, id } = await request(t);
+  const absent = crypto.randomUUID();
+  await ask(shop, offer('missing'), 400);
+  await ask(shop, offer(absent), 409);
+  await ask(plant, { action: 'close', post: absent }, 409);
+  await ask(plant, { action: 'accept', post: id, reply: absent }, 409);
+  const [post] = await ask(plant);
+  assert.deepEqual(post.replies, []);
+  assert.equal(post.closed, null);
+  assert.equal(post.accepted, null);
+});
