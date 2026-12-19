@@ -1,5 +1,17 @@
-import { readFileSync } from 'node:fs';
+import { createReadStream } from 'node:fs';
 import { parseStock } from '../src/model.ts';
+
+async function readSource(path) {
+  const input = path === '-' ? process.stdin : createReadStream(path);
+  const chunks = [];
+  let bytes = 0;
+  for await (const chunk of input) {
+    bytes += chunk.length;
+    if (bytes > 100000) throw Error('Split the source into files of at most 100,000 bytes.');
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
 
 function review(items) {
   const totalUnits = items.reduce((sum, part) => sum + part.quantity, 0);
@@ -12,7 +24,7 @@ if (args.length !== 1) {
   process.exitCode = 2;
 } else {
   try {
-    const source = readFileSync(args[0] === '-' ? 0 : args[0], 'utf8');
+    const source = await readSource(args[0]);
     const report = review(parseStock(source));
     console.log(JSON.stringify(report, null, 2));
   } catch (error) {

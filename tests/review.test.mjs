@@ -45,3 +45,15 @@ test('validation errors keep the line number and leave stdout empty', () => {
   assert.match(run.stderr, /line 3/);
   assert.equal(run.stdout, '');
 });
+
+test('file size checks count bytes even for multilingual descriptions', () => {
+  const source = 'Bearing,6205,2,मिमी';
+  const atLimit = source + ' '.repeat(100000 - Buffer.byteLength(source));
+  const valid = check(['-'], atLimit);
+  assert.equal(valid.status, 0, valid.stderr);
+  assert.equal(JSON.parse(valid.stdout).items[0].details, 'मिमी');
+  const tooLarge = check(['-'], atLimit + ' ');
+  assert.equal(tooLarge.status, 1);
+  assert.match(tooLarge.stderr, /100,000 bytes/);
+  assert.equal(tooLarge.stdout, '');
+});
