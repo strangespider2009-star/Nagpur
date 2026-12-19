@@ -54,3 +54,16 @@ test('a valid action at the text limit succeeds and one extra character fails', 
   assert.match((await extra.json()).error, /fewer rows/);
   assert.equal((await ask(plant)).length, 1);
 });
+
+test('invalid board, location and item choices return form errors', async (t) => {
+  const { plant, ask } = pilot(t);
+  for (const change of [{ kind: 'auction' }, { area: 'Unknown' }]) {
+    await ask(plant, listing(change), 400);
+  }
+  const [part] = listing().items;
+  for (const key of ['category', 'condition', 'urgency']) {
+    const error = await ask(plant, listing({ items: [{ ...part, [key]: 'Unknown' }] }), 400);
+    assert.ok(error.error.includes(key));
+  }
+  assert.deepEqual(await ask(plant), []);
+});
