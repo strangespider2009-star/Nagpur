@@ -88,3 +88,9 @@ test('quantities must be positive whole units within the supported range', () =>
   }
   assert.equal(parseStock('Bearing,BR,99999')[0].quantity, 99999);
 });
+
+test('unclosed CSV quotes fail the batch with a line number', () => {
+  const broken = 'name,code\nGear,M2\n"Belt, X-1\nSensor,M18';
+  assert.throws(() => parseStock(broken), /quotes on line 3/);
+  assert.throws(() => parseStock('"Motor,IM90'), /quotes on line 1/);
+});
