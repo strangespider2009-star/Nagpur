@@ -38,3 +38,10 @@ test('two partial lots are not represented as one immediately available supply',
   assert.deepEqual(suggestions(need, partial), []);
   assert.deepEqual(suggestions(need, [...partial, stock, extra]), [stock, extra]);
 });
+
+test('the matching panel is unavailable to bystanders and after reservation', () => {
+  for (const change of [{ mine: false }, { accepted: 'accepted-id' }, { closed: 10 }, { kind: 'stock' }]) {
+    assert.deepEqual(suggestions({ ...need, ...change }, [stock]), []);
+  }
+  assert.deepEqual(suggestions(need, [{ ...stock, kind: 'request' }]), []);
+});
