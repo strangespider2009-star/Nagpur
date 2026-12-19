@@ -61,3 +61,20 @@ test('two requests from the same plant cannot exchange reply IDs', async (t) => 
   await ask(plant, { action: 'accept', post: id, reply });
   assert.equal((await ask(plant)).find((p) => p.id === id).accepted, reply);
 });
+
+test('one buyer can reply to two lines and reserve just one of them', async (t) => {
+  const { ask, shop, plant, visitor } = pilot(t);
+  const items = parseStock('Ball valve,BV-2\nBall valve,BV-4');
+  await ask(shop, listing({ kind: 'stock', items }));
+  const [one, two] = await ask(plant);
+  for (const post of [one, two]) {
+    await ask(plant, { ...offer(post.id, 'Buyer'), message: 'Collect ' + post.code });
+  }
+  const rows = await ask(shop);
+  for (const post of rows) {
+    assert.deepEqual(post.replies.map((r) => r.message), ['Collect ' + post.code]);
+  }
+  const reply = rows.find((p) => p.id === one.id).replies[0].id;
+  await ask(shop, { action: 'accept', post: one.id, reply });
+  assert.deepEqual((await ask(visitor)).map((p) => p.id), [two.id]);
+});
