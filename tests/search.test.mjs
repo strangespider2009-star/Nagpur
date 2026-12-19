@@ -56,3 +56,16 @@ test('a private message or contact is not a public search term', () => {
   }
   assert.ok(match(listing, 'Orbit'));
 });
+
+test('each homepage shortcut finds stock even without live supplier records', async () => {
+  const { samples } = await import('../src/model.ts');
+  for (const [query, expected] of [
+    ['6205-2RS', 'Bearings'],
+    ['Proximity sensor', 'Sensors'],
+    ['V-belt', 'Belts'],
+    ['Ball valve', 'Valves'],
+  ]) {
+    const hits = samples.filter((p) => p.kind === 'stock' && match(p, query));
+    assert.ok(hits.some((p) => p.category === expected), query);
+  }
+});
