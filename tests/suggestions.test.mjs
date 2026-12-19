@@ -45,3 +45,11 @@ test('the matching panel is unavailable to bystanders and after reservation', ()
   }
   assert.deepEqual(suggestions(need, [{ ...stock, kind: 'request' }]), []);
 });
+
+test('the request location determines ranking without mutating the shared feed', () => {
+  const local = { ...stock, area: 'MIHAN' };
+  const feed = Object.freeze([stock, local]);
+  assert.deepEqual(suggestions(need, feed), [local, stock]);
+  assert.deepEqual(suggestions({ ...need, area: 'Wadi' }, feed), [stock, local]);
+  assert.equal(feed[0], stock);
+});
