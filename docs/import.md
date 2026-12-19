@@ -38,3 +38,30 @@ name,code,quantity,details
 4. Publish once. Each row becomes an independent listing. Check **My activity** in the same browser before retrying a submission if the connection drops.
 
 Keep contact details in the contact field. Names, codes and specifications are public on an open listing.
+
+## Preview a file offline
+
+From the repository root, run one of these commands with Node.js 22.18 or newer. The checker uses the same parser as the website and prints a JSON report without contacting the exchange.
+
+```sh
+node scripts/review-stock.mjs examples/stock.csv
+node scripts/review-stock.mjs - < examples/storeroom.tsv
+node scripts/review-stock.mjs --help
+```
+
+The report includes `rows`, `totalUnits`, the parsed `items` and any `warnings`. Warning numbers start at one and count items after skipping the header and blank lines. The CSV example flags the third item for a missing part number.
+
+| Warning | What to check |
+| --- | --- |
+| `missing-code` | Add the exact part number if available. A blank code is allowed. |
+| `repeated-code` | Compare the item with `firstItem`. The checker ignores case and spaces and keeps every row so you can decide whether the lots are distinct. |
+| `check-category` | The inferred category is **Other**. Pick a more precise category during review if possible. |
+
+Exit code 0 indicates a successful preview, including warnings. Code 1 indicates a read or validation error. Code 2 indicates the wrong number of arguments. Diagnostics go to standard error.
+
+## Fix an import error
+
+- For a quote error, check the affected nonblank line for a missing closing quote. Replace line breaks within a cell with spaces.
+- For a name or quantity error, check the four field limits above. Enter a numeric quantity without a unit label. The parser counts the header in error line numbers and skips blank lines.
+- For unexpectedly shifted fields, check the first line. A tab there selects tab separation for the entire file. Use one delimiter throughout.
+- For an oversized file, split it into smaller batches with a header on each file. Keep every batch within both the byte and row limits.
