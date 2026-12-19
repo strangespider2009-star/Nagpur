@@ -116,3 +116,16 @@ test('the API applies the batch limit and creates an independent post per part',
   assert.deepEqual(posts.map((p) => p.code).sort(), items.map((p) => p.code).sort());
   assert.ok(posts.every((p) => p.kind === 'stock' && p.mine));
 });
+
+test('publication trims boundary whitespace and keeps internal notation', async (t) => {
+  const { plant, ask } = pilot(t);
+  const [part] = listing().items;
+  const items = [{ ...part, name: '  Ball bearing ', details: '  25 × 52 mm ', code: '  00-2RS ' }];
+  await ask(plant, listing({ company: ' Pilot Plant  ', contact: ' plant@example.org ', items }));
+  const [post] = await ask(plant);
+  assert.equal(post.name, 'Ball bearing');
+  assert.equal(post.code, '00-2RS');
+  assert.equal(post.details, '25 × 52 mm');
+  assert.equal(post.company, 'Pilot Plant');
+  assert.equal(post.contact, 'plant@example.org');
+});
