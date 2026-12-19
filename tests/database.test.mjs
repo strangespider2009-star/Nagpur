@@ -46,3 +46,12 @@ test('reopening a nested database keeps the stock and original schema', async ()
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('separate in-memory databases do not leak listings into each other', async (t) => {
+  const left = openStore(t);
+  const right = openStore(t);
+  await left.write([insert('motor')]);
+  assert.equal((await left.read(['SELECT id FROM posts'])).length, 1);
+  assert.deepEqual(await right.read(['SELECT id FROM posts']), []);
+  await right.write([insert('motor')]);
+});
