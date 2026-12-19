@@ -1,0 +1,19 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parseStock } from '../src/model.ts';
+
+function example(file) {
+  return parseStock(readFileSync(new URL('../examples/' + file, import.meta.url), 'utf8'));
+}
+
+test('the stock template round-trips through the supplier importer', () => {
+  const parts = example('stock.csv');
+  assert.equal(parts.length, 3);
+  assert.deepEqual(parts.map((p) => [p.name, p.code, p.quantity]), [
+    ['Deep groove bearing', '6205-2RS', 6],
+    ['Ball valve, brass', 'BV-25', 2],
+    ['M18 proximity sensor', '', 1],
+  ]);
+  assert.equal(parts[0].details, 'Double seal');
+});
