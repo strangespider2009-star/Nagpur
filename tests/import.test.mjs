@@ -17,3 +17,11 @@ test('the stock template round-trips through the supplier importer', () => {
   ]);
   assert.equal(parts[0].details, 'Double seal');
 });
+
+test('pasted spreadsheet headings select fields independently of column order', () => {
+  const [chain, motor] = example('storeroom.tsv');
+  assert.deepEqual([chain.name, chain.code, chain.quantity], ['Roller chain', '08B-1', 4]);
+  assert.equal(chain.details, 'Single strand, 1 metre');
+  assert.equal(motor.category, 'Motors');
+  assert.equal(motor.quantity, 2);
+});
