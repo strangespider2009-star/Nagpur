@@ -38,3 +38,9 @@ test('plural searches find a single named part outside the fixed categories', ()
   assert.ok(match(spare, 'pump gaskets'));
   assert.equal(match(spare, 'pump housings'), false);
 });
+
+test('a Devanagari query finds the named supplier, not every record', () => {
+  const supplier = { ...sensor, company: 'नागपूर उद्योग' };
+  assert.ok(match(supplier, '  उद्योग  '));
+  assert.equal(match(sensor, 'उद्योग'), false);
+});
