@@ -166,3 +166,16 @@ test('a malformed post ID gets a form error and a missing UUID gets a conflict',
   assert.equal(post.closed, null);
   assert.equal(post.accepted, null);
 });
+
+test('a supplier can correct an incomplete offer and send a valid reply', async (t) => {
+  const { ask, plant, shop, id } = await request(t);
+  for (const [key, value] of [
+    ['message', '  '], ['message', 'x'.repeat(501)], ['name', 'A'], ['contact', 'invalid'],
+  ]) {
+    const result = await ask(shop, { ...offer(id), [key]: value }, 400);
+    assert.ok(result.error);
+  }
+  await ask(shop, { ...offer(id), message: '  Ready after 3 pm  ' });
+  const [post] = await ask(plant);
+  assert.deepEqual(post.replies.map((r) => r.message), ['Ready after 3 pm']);
+});
