@@ -1,0 +1,17 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { listing, pilot } from './fixtures.mjs';
+
+test('per-workspace results and validation errors carry private cache headers', async (t) => {
+  const { plant, send } = pilot(t);
+  const write = await send(plant, { body: JSON.stringify(listing()) });
+  const read = await send(plant);
+  const error = await send(plant, { body: '{}' });
+  assert.deepEqual([write.status, read.status, error.status], [200, 200, 400]);
+  for (const response of [write, read, error]) {
+    assert.match(response.headers.get('Content-Type'), /^application\/json/);
+    assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+  }
+  assert.deepEqual(await write.json(), { ok: true });
+  assert.equal((await read.json()).length, 1);
+});
