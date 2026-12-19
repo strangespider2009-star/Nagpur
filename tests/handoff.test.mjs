@@ -33,3 +33,18 @@ test('each supplier sees only its own reply while the plant can compare both', a
   }
   assert.deepEqual((await ask(visitor))[0].replies, []);
 });
+
+test('selection shares the contact only with the winning supplier', async (t) => {
+  const { ask, plant, shop, depot, visitor, id } = await request(t);
+  await ask(shop, offer(id));
+  await ask(depot, offer(id, 'Depot'));
+  const [mine] = await ask(shop);
+  const reply = mine.replies[0].id;
+  await ask(plant, { action: 'accept', post: id, reply });
+  assert.equal((await ask(shop))[0].contact, listing().contact);
+  const [other] = await ask(depot);
+  assert.equal(other.accepted, reply);
+  assert.equal(other.contact, undefined);
+  assert.deepEqual(other.replies.map((r) => r.contact), ['depot@example.org']);
+  assert.deepEqual(await ask(visitor), []);
+});
