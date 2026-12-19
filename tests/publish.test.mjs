@@ -15,3 +15,12 @@ test('per-workspace results and validation errors carry private cache headers', 
   assert.deepEqual(await write.json(), { ok: true });
   assert.equal((await read.json()).length, 1);
 });
+
+test('a missing or incomplete workspace key blocks reads and writes', async (t) => {
+  const { plant, ask } = pilot(t);
+  for (const key of [undefined, plant.slice(1), 'invalid-browser-key']) {
+    assert.match((await ask(key, undefined, 401)).error, /workspace key/i);
+    await ask(key, listing(), 401);
+  }
+  assert.deepEqual(await ask(plant), []);
+});
