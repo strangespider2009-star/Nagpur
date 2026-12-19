@@ -129,3 +129,18 @@ test('publication trims boundary whitespace and keeps internal notation', async 
   assert.equal(post.company, 'Pilot Plant');
   assert.equal(post.contact, 'plant@example.org');
 });
+
+test('server assigns the identity and initial state even for a reused draft', async (t) => {
+  const { plant, shop, ask } = pilot(t);
+  const [part] = listing().items;
+  const draft = { ...part, id: 'old', created: 1, closed: 2, accepted: 'old', replies: ['old'] };
+  await ask(plant, listing({ items: [draft], mine: false, owner: shop }));
+  const [post] = await ask(plant);
+  assert.notEqual(post.id, draft.id);
+  assert.ok(post.created > draft.created);
+  assert.equal(post.mine, true);
+  assert.equal(post.closed, null);
+  assert.equal(post.accepted, null);
+  assert.deepEqual(post.replies, []);
+  assert.equal((await ask(shop))[0].mine, false);
+});
