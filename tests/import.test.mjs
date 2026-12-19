@@ -94,3 +94,9 @@ test('unclosed CSV quotes fail the batch with a line number', () => {
   assert.throws(() => parseStock(broken), /quotes on line 3/);
   assert.throws(() => parseStock('"Motor,IM90'), /quotes on line 1/);
 });
+
+test('empty imports do not create placeholder listings', () => {
+  assert.throws(() => parseStock('\n \t\r\n'), /at least one part/);
+  assert.throws(() => parseStock('Part name,Model,Count'), /between 1 and 25/);
+  assert.throws(() => parseStock('Item,SKU,Qty\n,,6'), /line 2/);
+});
