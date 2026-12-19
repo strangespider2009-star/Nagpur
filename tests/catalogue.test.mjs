@@ -31,3 +31,14 @@ test('the catalogue shows completed time units and tolerates clock skew', () => 
     assert.equal(age(seconds), expected);
   }
 });
+
+test('all bundled examples have distinct IDs and no real contact or ownership data', () => {
+  assert.equal(new Set(samples.map((p) => p.id)).size, samples.length);
+  assert.deepEqual(new Set(samples.map((p) => p.kind)), new Set(['stock', 'request']));
+  for (const p of samples) {
+    assert.equal(p.demo, true, p.id);
+    assert.match(p.id, /^sample-/);
+    assert.ok(!p.mine && !p.contact && !p.replies.length);
+    assert.ok(areas.includes(p.area));
+  }
+});
