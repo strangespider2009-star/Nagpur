@@ -101,3 +101,18 @@ test('a bad middle row prevents the entire batch while earlier stock survives', 
   assert.match(result.error, /details/);
   assert.deepEqual(await ask(plant), before);
 });
+
+test('the API applies the batch limit and creates an independent post per part', async (t) => {
+  const { shop, ask } = pilot(t);
+  const [part] = listing().items;
+  const items = Array.from({ length: 25 }, (_, i) => ({ ...part, code: 'P-' + i }));
+  for (const invalid of [[], [...items, part]]) {
+    await ask(shop, listing({ kind: 'stock', items: invalid }), 400);
+  }
+  await ask(shop, listing({ kind: 'stock', items }));
+  const posts = await ask(shop);
+  assert.equal(posts.length, 25);
+  assert.equal(new Set(posts.map((p) => p.id)).size, 25);
+  assert.deepEqual(posts.map((p) => p.code).sort(), items.map((p) => p.code).sort());
+  assert.ok(posts.every((p) => p.kind === 'stock' && p.mine));
+});
