@@ -35,3 +35,10 @@ test('one part per line yields one unit with no claim about condition', () => {
     assert.equal(p.code, '');
   }
 });
+
+test('spreadsheet exports tolerate BOM, CRLF and empty rows', () => {
+  const csv = '\uFEFFName,Model,Qty\r\n  Motor  , M-01 , 4\r\n \r\n Belt , B-22 ,2\r\n';
+  const parts = parseStock(csv);
+  assert.deepEqual(parts.map((p) => [p.name, p.code]), [['Motor', 'M-01'], ['Belt', 'B-22']]);
+  assert.equal(parts[0].quantity, 4);
+});
