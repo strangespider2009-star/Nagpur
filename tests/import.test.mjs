@@ -49,3 +49,10 @@ test('delimiters and doubled quotes in a specification stay in one field', () =>
   assert.equal(part.quantity, 3);
   assert.equal(part.category, 'Valves');
 });
+
+test('leading zeroes, punctuation and local-language notes survive import', () => {
+  const [part] = parseStock('Part,SKU,Quantity,Specs\nSensor,001-A/05,12,नया · 6–36 V');
+  assert.equal(part.code, '001-A/05');
+  assert.equal(part.details, 'नया · 6–36 V');
+  assert.equal(part.quantity, 12);
+});
