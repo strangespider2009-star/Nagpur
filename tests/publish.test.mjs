@@ -67,3 +67,14 @@ test('invalid board, location and item choices return form errors', async (t) =>
   }
   assert.deepEqual(await ask(plant), []);
 });
+
+test('business phones keep their formatting after validation', async (t) => {
+  const { plant, ask } = pilot(t);
+  for (const contact of ['123456', '1'.repeat(16), '123-ABC-4567', '@example.org']) {
+    const result = await ask(plant, listing({ contact }), 400);
+    assert.match(result.error, /email or phone/);
+  }
+  const phone = '+91 00000-00000';
+  await ask(plant, listing({ contact: '  ' + phone + '  ' }));
+  assert.deepEqual((await ask(plant)).map((p) => p.contact), [phone]);
+});
