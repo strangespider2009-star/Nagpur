@@ -74,3 +74,14 @@ test('a duplicate row rolls back the whole batch without losing earlier transact
   await db.write([insert('new')]);
   assert.deepEqual(await ids(), ['new', 'old']);
 });
+
+test('a reply must reference an existing post, including within a batch', async (t) => {
+  const db = openStore(t);
+  const reply = [
+    'INSERT INTO replies (id, post, owner, body, contact, created) VALUES (?,?,?,?,?,?)',
+    'answer', 'part', 'buyer', '{}', 'buyer@example.org', 2,
+  ];
+  await assert.rejects(db.write([reply]), /FOREIGN KEY/);
+  assert.equal(await db.write([insert('part'), reply]), 2);
+  assert.deepEqual(await db.read(['PRAGMA foreign_key_check']), []);
+});
