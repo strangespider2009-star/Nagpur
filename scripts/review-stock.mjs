@@ -15,7 +15,19 @@ async function readSource(path) {
 
 function review(items) {
   const totalUnits = items.reduce((sum, part) => sum + part.quantity, 0);
-  return { rows: items.length, totalUnits, items };
+  const warnings = [];
+  const codes = new Map();
+  items.forEach((part, index) => {
+    const item = index + 1;
+    const key = part.code.toLowerCase().replace(/\s+/g, '');
+    if (!key) return;
+    if (codes.has(key)) {
+      warnings.push({ item, reason: 'repeated-code', firstItem: codes.get(key) });
+    } else {
+      codes.set(key, item);
+    }
+  });
+  return { rows: items.length, totalUnits, items, warnings };
 }
 
 const args = process.argv.slice(2);

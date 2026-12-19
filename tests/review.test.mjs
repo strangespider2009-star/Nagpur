@@ -57,3 +57,16 @@ test('file size checks count bytes even for multilingual descriptions', () => {
   assert.match(tooLarge.stderr, /100,000 bytes/);
   assert.equal(tooLarge.stdout, '');
 });
+
+test('the checker links duplicates to the first matching item without dropping lots', () => {
+  const run = check(['-'], 'Bearing,A 01,1\nBearing,a01,3\nBearing,A01-Z,2\nBearing,A01,6');
+  assert.equal(run.status, 0, run.stderr);
+  const report = JSON.parse(run.stdout);
+  assert.equal(report.rows, 4);
+  assert.equal(report.totalUnits, 12);
+  assert.deepEqual(report.warnings, [
+    { item: 2, reason: 'repeated-code', firstItem: 1 },
+    { item: 4, reason: 'repeated-code', firstItem: 1 },
+  ]);
+  assert.equal(report.items[0].code, 'A 01');
+});
