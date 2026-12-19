@@ -78,3 +78,15 @@ test('business phones keep their formatting after validation', async (t) => {
   await ask(plant, listing({ contact: '  ' + phone + '  ' }));
   assert.deepEqual((await ask(plant)).map((p) => p.contact), [phone]);
 });
+
+test('only positive whole numeric quantities up to 99999 can be published', async (t) => {
+  const { plant, ask } = pilot(t);
+  const [part] = listing().items;
+  const order = (quantity) => listing({ items: [{ ...part, quantity }] });
+  for (const qty of [0, -1, 0.5, '2', null, 100000]) {
+    assert.match((await ask(plant, order(qty), 400)).error, /quantity/);
+  }
+  await ask(plant, order(1));
+  await ask(plant, order(99999));
+  assert.deepEqual((await ask(plant)).map((p) => p.quantity).sort((a, b) => a - b), [1, 99999]);
+});
