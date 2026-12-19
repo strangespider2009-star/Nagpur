@@ -90,3 +90,14 @@ test('only positive whole numeric quantities up to 99999 can be published', asyn
   await ask(plant, order(99999));
   assert.deepEqual((await ask(plant)).map((p) => p.quantity).sort((a, b) => a - b), [1, 99999]);
 });
+
+test('a bad middle row prevents the entire batch while earlier stock survives', async (t) => {
+  const { plant, ask } = pilot(t);
+  await ask(plant, listing());
+  const before = await ask(plant);
+  const [part] = listing().items;
+  const items = [part, { ...part, details: 'x'.repeat(501) }, { ...part, code: 'ZZ' }];
+  const result = await ask(plant, listing({ kind: 'stock', items }), 400);
+  assert.match(result.error, /details/);
+  assert.deepEqual(await ask(plant), before);
+});
