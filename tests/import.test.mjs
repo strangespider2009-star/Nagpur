@@ -73,3 +73,11 @@ test('headerless rows use name, code, quantity, details in that order', () => {
   assert.equal(second.quantity, 9);
   assert.equal(second.details, 'Steel');
 });
+
+test('the import limit counts inventory rows, excluding the header', () => {
+  const lines = ['Name,Quantity', ...Array.from({ length: 25 }, (_, i) => 'Gear ' + i + ',3')];
+  const accepted = parseStock(lines.join('\n'));
+  assert.equal(accepted.length, 25);
+  assert.equal(accepted.at(-1).name, 'Gear 24');
+  assert.throws(() => parseStock([...lines, 'Motor,1'].join('\n')), /25 parts/);
+});
