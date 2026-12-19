@@ -24,3 +24,10 @@ test('dimensions accept both the multiplication sign and a typed x', () => {
   }
   assert.equal(match(sensor, '18x75'), false);
 });
+
+test('terms can occur in different fields, in any order, but all are required', () => {
+  assert.ok(match(sensor, 'Hingna switch Orbit NPN'));
+  assert.ok(match(sensor, 'npn orbit switch hingna'));
+  assert.equal(match(sensor, 'Hingna switch Orbit PNP'), false);
+  assert.equal(match(sensor, 'Wadi switch Orbit NPN'), false);
+});
