@@ -64,3 +64,12 @@ test('the part code becomes the display name when the name cell is empty', () =>
   assert.equal(part.quantity, 7);
   assert.equal(part.category, 'Bearings');
 });
+
+test('headerless rows use name, code, quantity, details in that order', () => {
+  const [first, second] = parseStock('Cylinder,SC-40,,100 mm stroke\nGear,,9,Steel');
+  assert.equal(first.quantity, 1);
+  assert.equal(first.details, '100 mm stroke');
+  assert.equal(second.code, '');
+  assert.equal(second.quantity, 9);
+  assert.equal(second.details, 'Steel');
+});
