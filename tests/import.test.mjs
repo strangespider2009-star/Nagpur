@@ -56,3 +56,11 @@ test('leading zeroes, punctuation and local-language notes survive import', () =
   assert.equal(part.details, 'नया · 6–36 V');
   assert.equal(part.quantity, 12);
 });
+
+test('the part code becomes the display name when the name cell is empty', () => {
+  const [part] = parseStock('item,part code,stock\n,6204-ZZ,7');
+  assert.equal(part.name, '6204-ZZ');
+  assert.equal(part.code, part.name);
+  assert.equal(part.quantity, 7);
+  assert.equal(part.category, 'Bearings');
+});
