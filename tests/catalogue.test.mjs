@@ -12,3 +12,11 @@ test('each pair of industrial areas has a finite symmetric distance', () => {
     }
   }
 });
+
+test('distance labels keep sample offsets separate from area estimates', () => {
+  const part = { area: 'MIHAN' };
+  assert.equal(rangeLabel(distance('MIHAN', part)), 'Same area');
+  const example = { ...part, km: 1.26 };
+  assert.equal(rangeLabel(distance('MIHAN', example)), '~1.3 km');
+  assert.equal(distance('Wadi', example), distance('Wadi', part) + 1.3);
+});
