@@ -119,3 +119,20 @@ test('unclaimed closures stay in owner history and resist delayed replies', asyn
   assert.deepEqual(await ask(plant), [post]);
   assert.deepEqual(await ask(shop), []);
 });
+
+test('the agreed offer remains in both histories after completion', async (t) => {
+  const { ask, plant, shop, visitor, id } = await request(t);
+  await ask(shop, offer(id));
+  const [reply] = (await ask(plant))[0].replies;
+  await ask(plant, { action: 'accept', post: id, reply: reply.id });
+  await ask(plant, { action: 'close', post: id });
+  const [owner] = await ask(plant);
+  const [supplier] = await ask(shop);
+  assert.ok(owner.closed);
+  assert.equal(supplier.closed, owner.closed);
+  for (const post of [owner, supplier]) {
+    assert.equal(post.accepted, reply.id);
+    assert.deepEqual(post.replies, [reply]);
+  }
+  assert.deepEqual(await ask(visitor), []);
+});
