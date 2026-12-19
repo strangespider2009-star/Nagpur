@@ -31,3 +31,10 @@ test('terms can occur in different fields, in any order, but all are required', 
   assert.equal(match(sensor, 'Hingna switch Orbit PNP'), false);
   assert.equal(match(sensor, 'Wadi switch Orbit NPN'), false);
 });
+
+test('plural searches find a single named part outside the fixed categories', () => {
+  const spare = { ...sensor, name: 'Pump gasket', code: '', category: 'Other', details: '' };
+  assert.ok(match(spare, 'gaskets'));
+  assert.ok(match(spare, 'pump gaskets'));
+  assert.equal(match(spare, 'pump housings'), false);
+});
