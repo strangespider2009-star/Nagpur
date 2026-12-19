@@ -25,3 +25,13 @@ test('pasted spreadsheet headings select fields independently of column order', 
   assert.equal(motor.category, 'Motors');
   assert.equal(motor.quantity, 2);
 });
+
+test('one part per line yields one unit with no claim about condition', () => {
+  const parts = example('paper-list.txt');
+  assert.deepEqual(parts.map((p) => p.category), ['Bearings', 'Belts', 'Other']);
+  for (const p of parts) {
+    assert.equal(p.quantity, 1);
+    assert.equal(p.condition, 'Unspecified');
+    assert.equal(p.code, '');
+  }
+});
