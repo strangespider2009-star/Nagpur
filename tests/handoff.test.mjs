@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseStock } from '../src/model.ts';
+import { parseStock, suggestions } from '../src/model.ts';
 import { listing, pilot } from './fixtures.mjs';
 
 function offer(post, name = 'Shop') {
@@ -178,4 +178,19 @@ test('a supplier can correct an incomplete offer and send a valid reply', async 
   await ask(shop, { ...offer(id), message: '  Ready after 3 pm  ' });
   const [post] = await ask(plant);
   assert.deepEqual(post.replies.map((r) => r.message), ['Ready after 3 pm']);
+});
+
+test('only external, available stock appears as a candidate for the factory', async (t) => {
+  const { ask, plant, shop, id } = await request(t);
+  const items = parseStock('Sealed bearing,6205 2RS,5\nOpen bearing,6205,7');
+  await ask(shop, listing({ kind: 'stock', company: 'Shop', items }));
+  await ask(plant, listing({ kind: 'stock' }));
+  const feed = await ask(plant);
+  const need = feed.find((p) => p.id === id);
+  const matches = suggestions(need, feed);
+  assert.deepEqual(matches.map((p) => p.code), ['6205 2RS']);
+  assert.equal(matches[0].company, 'Shop');
+  assert.equal(matches[0].contact, undefined);
+  await ask(shop, { action: 'close', post: matches[0].id });
+  assert.deepEqual(suggestions(need, await ask(plant)), []);
 });
