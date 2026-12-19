@@ -34,3 +34,13 @@ test('unsupported methods produce a method error with no state change', async (t
   assert.match((await response.json()).error, /method/i);
   assert.deepEqual(await ask(plant), before);
 });
+
+test('unreadable and unrecognised actions fail without inserting a partial post', async (t) => {
+  const { plant, send, ask } = pilot(t);
+  for (const body of ['', '{"action":', 'null', '[]', '{"action":"reserve"}']) {
+    const response = await send(plant, { body });
+    assert.equal(response.status, 400);
+    assert.ok((await response.json()).error);
+  }
+  assert.deepEqual(await ask(plant), []);
+});
