@@ -44,3 +44,13 @@ test('unreadable and unrecognised actions fail without inserting a partial post'
   }
   assert.deepEqual(await ask(plant), []);
 });
+
+test('a valid action at the text limit succeeds and one extra character fails', async (t) => {
+  const { plant, send, ask } = pilot(t);
+  const body = JSON.stringify(listing()).padEnd(50000);
+  assert.equal((await send(plant, { body })).status, 200);
+  const extra = await send(plant, { body: body + ' ' });
+  assert.equal(extra.status, 413);
+  assert.match((await extra.json()).error, /fewer rows/);
+  assert.equal((await ask(plant)).length, 1);
+});
