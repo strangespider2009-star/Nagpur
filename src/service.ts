@@ -122,7 +122,7 @@ export async function exchange(req: Request, db: Database, signedInOwner?: strin
         error:
           field === 'contact'
             ? 'Use a valid email or phone number.'
-            : 'Check the ' + (field || 'form') + ' and try again.',
+            : 'Check the ' + String(field || 'form') + ' and try again.',
       },
       400,
     );
