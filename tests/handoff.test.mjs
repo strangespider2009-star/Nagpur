@@ -78,3 +78,18 @@ test('one buyer can reply to two lines and reserve just one of them', async (t) 
   await ask(shop, { action: 'accept', post: one.id, reply });
   assert.deepEqual((await ask(visitor)).map((p) => p.id), [two.id]);
 });
+
+test('two concurrent choices have a single winner and a stale action response', async (t) => {
+  const { ask, send, plant, shop, depot, id } = await request(t);
+  await ask(shop, offer(id));
+  await ask(depot, offer(id, 'Depot'));
+  const replies = (await ask(plant))[0].replies;
+  const results = await Promise.all(replies.map(({ id: reply }) =>
+    send(plant, { body: JSON.stringify({ action: 'accept', post: id, reply }) }),
+  ));
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
+  const winner = replies[results.findIndex((r) => r.ok)];
+  assert.equal((await ask(plant))[0].accepted, winner.id);
+  const views = await Promise.all([ask(shop), ask(depot)]);
+  assert.equal(views.filter(([p]) => p.contact === listing().contact).length, 1);
+});
