@@ -20,3 +20,14 @@ test('distance labels keep sample offsets separate from area estimates', () => {
   assert.equal(rangeLabel(distance('MIHAN', example)), '~1.3 km');
   assert.equal(distance('Wadi', example), distance('Wadi', part) + 1.3);
 });
+
+test('the catalogue shows completed time units and tolerates clock skew', () => {
+  const now = Date.UTC(2026, 0, 3);
+  const age = (seconds) => since(now - seconds * 1000, now);
+  for (const [seconds, expected] of [
+    [-5, 'Just now'], [59, 'Just now'], [60, '1 min ago'], [3599, '59 min ago'],
+    [3600, '1 hr ago'], [86399, '23 hr ago'], [86400, '1 d ago'], [172800, '2 d ago'],
+  ]) {
+    assert.equal(age(seconds), expected);
+  }
+});
