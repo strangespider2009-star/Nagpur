@@ -42,3 +42,10 @@ test('spreadsheet exports tolerate BOM, CRLF and empty rows', () => {
   assert.deepEqual(parts.map((p) => [p.name, p.code]), [['Motor', 'M-01'], ['Belt', 'B-22']]);
   assert.equal(parts[0].quantity, 4);
 });
+
+test('delimiters and doubled quotes in a specification stay in one field', () => {
+  const [part] = parseStock('Ball valve,BV-25,3,"1"" BSP, brass body"');
+  assert.equal(part.details, '1" BSP, brass body');
+  assert.equal(part.quantity, 3);
+  assert.equal(part.category, 'Valves');
+});
