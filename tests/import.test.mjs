@@ -81,3 +81,10 @@ test('the import limit counts inventory rows, excluding the header', () => {
   assert.equal(accepted.at(-1).name, 'Gear 24');
   assert.throws(() => parseStock([...lines, 'Motor,1'].join('\n')), /25 parts/);
 });
+
+test('quantities must be positive whole units within the supported range', () => {
+  for (const qty of ['0', '-1', '1.2', '100000', 'unknown', '3 units']) {
+    assert.throws(() => parseStock('Name,Qty\nGear,1\nMotor,' + qty), /line 3/, qty);
+  }
+  assert.equal(parseStock('Bearing,BR,99999')[0].quantity, 99999);
+});
