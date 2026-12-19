@@ -107,3 +107,15 @@ test('closing with an unanswered offer keeps the reply but blocks acceptance', a
   assert.equal(history.replies[0].id, reply);
   assert.deepEqual(await ask(visitor), []);
 });
+
+test('unclaimed closures stay in owner history and resist delayed replies', async (t) => {
+  const { ask, plant, shop, id } = await request(t);
+  const close = { action: 'close', post: id };
+  await ask(plant, close);
+  const [post] = await ask(plant);
+  assert.ok(post.closed >= post.created);
+  await ask(plant, close, 409);
+  await ask(shop, offer(id), 409);
+  assert.deepEqual(await ask(plant), [post]);
+  assert.deepEqual(await ask(shop), []);
+});
