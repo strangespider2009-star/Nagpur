@@ -55,3 +55,12 @@ test('separate in-memory databases do not leak listings into each other', async 
   assert.deepEqual(await right.read(['SELECT id FROM posts']), []);
   await right.write([insert('motor')]);
 });
+
+test('row counts distinguish new work from an already closed post', async (t) => {
+  const db = openStore(t);
+  assert.equal(await db.write([insert('one'), insert('two')]), 2);
+  const close = ['UPDATE posts SET closed=? WHERE id=? AND closed IS NULL', 10, 'two'];
+  assert.equal(await db.write([close]), 1);
+  assert.equal(await db.write([close]), 0);
+  assert.equal((await db.read(['SELECT id FROM posts WHERE closed IS NULL']))[0].id, 'one');
+});
