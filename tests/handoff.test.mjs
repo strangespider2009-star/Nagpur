@@ -136,3 +136,20 @@ test('the agreed offer remains in both histories after completion', async (t) =>
   }
   assert.deepEqual(await ask(visitor), []);
 });
+
+test('a pickup request reserves the whole stock post with the supplier as owner', async (t) => {
+  const { ask, plant, shop, visitor } = pilot(t);
+  await ask(shop, listing({ kind: 'stock', company: 'Shop', contact: 'shop@example.org' }));
+  const [stock] = await ask(plant);
+  await ask(plant, { ...offer(stock.id, 'Plant'), message: 'Collect two tomorrow' });
+  const [before] = await ask(shop);
+  assert.equal(before.replies[0].contact, 'plant@example.org');
+  assert.equal(before.quantity, 4);
+  await ask(shop, { action: 'accept', post: stock.id, reply: before.replies[0].id });
+  const [pickup] = await ask(plant);
+  assert.equal(pickup.contact, 'shop@example.org');
+  assert.equal(pickup.quantity, 4);
+  assert.deepEqual(await ask(visitor), []);
+  await ask(shop, { action: 'close', post: stock.id });
+  assert.ok((await ask(plant))[0].closed);
+});
