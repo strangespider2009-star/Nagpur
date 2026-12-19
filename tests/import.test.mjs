@@ -111,3 +111,14 @@ test('the longest permitted stock fields survive without truncation', () => {
     assert.throws(() => parseStock(copy.join(',')), /line 1/);
   }
 });
+
+test('a mixed sheet is classified without manual category columns', () => {
+  const sheet = [
+    '6204-ZZ', 'M12 PROXIMITY switch', 'V-Belt', 'Ball valve', 'AC contactor',
+    'Roller chain', 'Induction MOTOR', 'Air cylinder', 'Spur gear', 'Seal kit',
+  ];
+  assert.deepEqual(parseStock(sheet.join('\n')).map((p) => p.category), [
+    'Bearings', 'Sensors', 'Belts', 'Valves', 'Electrical',
+    'Chains', 'Motors', 'Pneumatics', 'Gears', 'Other',
+  ]);
+});
