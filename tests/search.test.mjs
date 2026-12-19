@@ -17,3 +17,10 @@ test('model lookup tolerates case, spaces and separators without dropping digits
   }
   assert.equal(match(sensor, 'LJ18A3-4-Z/BX'), false);
 });
+
+test('dimensions accept both the multiplication sign and a typed x', () => {
+  for (const query of ['18 x 70 mm', '18×70', '18X70MM']) {
+    assert.ok(match(sensor, query), query);
+  }
+  assert.equal(match(sensor, '18x75'), false);
+});
