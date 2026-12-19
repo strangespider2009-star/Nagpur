@@ -64,3 +64,13 @@ test('row counts distinguish new work from an already closed post', async (t) =>
   assert.equal(await db.write([close]), 0);
   assert.equal((await db.read(['SELECT id FROM posts WHERE closed IS NULL']))[0].id, 'one');
 });
+
+test('a duplicate row rolls back the whole batch without losing earlier transactions', async (t) => {
+  const db = openStore(t);
+  await db.write([insert('old')]);
+  await assert.rejects(db.write([insert('new'), insert('old')]), /UNIQUE constraint/);
+  const ids = async () => (await db.read(['SELECT id FROM posts ORDER BY id'])).map((r) => r.id);
+  assert.deepEqual(await ids(), ['old']);
+  await db.write([insert('new')]);
+  assert.deepEqual(await ids(), ['new', 'old']);
+});
