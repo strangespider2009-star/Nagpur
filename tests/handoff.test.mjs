@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { parseStock } from '../src/model.ts';
 import { listing, pilot } from './fixtures.mjs';
 
 function offer(post, name = 'Shop') {
@@ -47,4 +48,16 @@ test('selection shares the contact only with the winning supplier', async (t) =>
   assert.equal(other.contact, undefined);
   assert.deepEqual(other.replies.map((r) => r.contact), ['depot@example.org']);
   assert.deepEqual(await ask(visitor), []);
+});
+
+test('two requests from the same plant cannot exchange reply IDs', async (t) => {
+  const { ask, plant, shop, id } = await request(t);
+  await ask(plant, listing({ items: parseStock('Relay,R-5') }));
+  const second = (await ask(plant)).find((p) => p.id !== id);
+  await ask(shop, offer(id));
+  const reply = (await ask(plant)).find((p) => p.id === id).replies[0].id;
+  await ask(plant, { action: 'accept', post: second.id, reply }, 409);
+  assert.ok((await ask(plant)).every((p) => p.accepted === null));
+  await ask(plant, { action: 'accept', post: id, reply });
+  assert.equal((await ask(plant)).find((p) => p.id === id).accepted, reply);
 });
