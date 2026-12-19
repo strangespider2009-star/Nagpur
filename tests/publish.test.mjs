@@ -156,3 +156,17 @@ test('an observer sees the same listing without contact or internal owner data',
   assert.deepEqual(board, [{ ...shared, mine: false }]);
   assert.ok(!JSON.stringify(board).includes(plant));
 });
+
+test('an account sees its own post across devices while guest activity remains separate', async (t) => {
+  const { plant, shop, ask } = pilot(t);
+  const account = 'pilot-operator';
+  await ask(plant, listing(), 200, account);
+  const [sameAccount] = await ask(shop, undefined, 200, account);
+  assert.equal(sameAccount.mine, true);
+  assert.equal(sameAccount.contact, listing().contact);
+  for (const identity of [undefined, 'another-operator']) {
+    const [other] = await ask(plant, undefined, 200, identity);
+    assert.equal(other.mine, false);
+    assert.equal(other.contact, undefined);
+  }
+});
