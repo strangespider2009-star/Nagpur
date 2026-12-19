@@ -81,3 +81,16 @@ test('review warnings use item numbers independent of the optional header', () =
     { item: 3, reason: 'check-category' },
   ]);
 });
+
+test('help exits cleanly and invalid argument counts give the usage text', () => {
+  const help = check(['--help']);
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /standard input/);
+  assert.match(help.stdout, /JSON/);
+  for (const args of [[], ['first.csv', 'second.csv']]) {
+    const run = check(args);
+    assert.equal(run.status, 2);
+    assert.equal(run.stdout, '');
+    assert.match(run.stderr, /review-stock.mjs/);
+  }
+});

@@ -35,8 +35,15 @@ function review(items) {
 }
 
 const args = process.argv.slice(2);
-if (args.length !== 1) {
-  console.error('Usage  node scripts/review-stock.mjs <file|->');
+const usage = 'node scripts/review-stock.mjs <file|->';
+if (args.length === 1 && ['-h', '--help'].includes(args[0])) {
+  console.log(usage);
+  console.log('Pass a CSV, tab-separated or plain text file, or use - for standard input.');
+  console.log('The JSON preview contains items, row and unit counts, and review warnings.');
+  console.log('Item numbers start at 1 after headings and blank lines are removed.');
+  console.log('The preview runs locally and publishes nothing.');
+} else if (args.length !== 1) {
+  console.error(usage);
   process.exitCode = 2;
 } else {
   try {
