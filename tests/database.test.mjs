@@ -1,0 +1,48 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { database } from '../database.mjs';
+
+function scratchFile() {
+  const dir = mkdtempSync(join(tmpdir(), 'sparegrid-'));
+  return { dir, path: join(dir, 'nested', 'pilot.sqlite') };
+}
+
+function openStore(t, path = ':memory:') {
+  const db = database(path);
+  t.after(() => db.close());
+  return db;
+}
+
+function insert(id, time = 1, note = '') {
+  return [
+    'INSERT INTO posts (id, owner, kind, body, contact, created) VALUES (?,?,?,?,?,?)',
+    id, 'supplier', 'stock', JSON.stringify({ note }), 'store@example.org', time,
+  ];
+}
+
+test('reopening a nested database keeps the stock and original schema', async () => {
+  const { dir, path } = scratchFile();
+  try {
+    const first = database(path);
+    try {
+      await first.write([insert('bushing')]);
+    } finally {
+      first.close();
+    }
+    const reopened = database(path);
+    try {
+      const [row] = await reopened.read(['SELECT id, accepted, closed FROM posts']);
+      assert.equal(row.id, 'bushing');
+      assert.equal(row.accepted, null);
+      assert.equal(row.closed, null);
+      assert.deepEqual(await reopened.read(['SELECT * FROM replies']), []);
+    } finally {
+      reopened.close();
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
