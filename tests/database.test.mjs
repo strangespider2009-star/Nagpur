@@ -85,3 +85,12 @@ test('a reply must reference an existing post, including within a batch', async 
   assert.equal(await db.write([insert('part'), reply]), 2);
   assert.deepEqual(await db.read(['PRAGMA foreign_key_check']), []);
 });
+
+test('bound values preserve exact notes and distinguish similar SKUs', async (t) => {
+  const db = openStore(t);
+  const note = 'नागपूर · 25 × 52 mm · 1" shaft · supplier’s stock';
+  await db.write([insert('M-01', 1, note), insert('M-1', 2, 'Short sleeve')]);
+  const rows = await db.read(['SELECT body FROM posts WHERE id=?', 'M-01']);
+  assert.equal(rows.length, 1);
+  assert.deepEqual(JSON.parse(rows[0].body), { note });
+});
