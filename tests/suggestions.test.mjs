@@ -31,3 +31,10 @@ test('name-only matches ignore separators but not missing words or very short na
   const short = { ...named, name: 'Kit' };
   assert.deepEqual(suggestions({ ...need, name: 'Kit', code: '' }, [short]), []);
 });
+
+test('two partial lots are not represented as one immediately available supply', () => {
+  const partial = [{ ...stock, quantity: 2 }, { ...stock, quantity: 3 }];
+  const extra = { ...stock, quantity: 6 };
+  assert.deepEqual(suggestions(need, partial), []);
+  assert.deepEqual(suggestions(need, [...partial, stock, extra]), [stock, extra]);
+});
