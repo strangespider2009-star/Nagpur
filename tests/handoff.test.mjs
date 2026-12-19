@@ -93,3 +93,17 @@ test('two concurrent choices have a single winner and a stale action response', 
   const views = await Promise.all([ask(shop), ask(depot)]);
   assert.equal(views.filter(([p]) => p.contact === listing().contact).length, 1);
 });
+
+test('closing with an unanswered offer keeps the reply but blocks acceptance', async (t) => {
+  const { ask, plant, shop, visitor, id } = await request(t);
+  await ask(shop, offer(id));
+  const reply = (await ask(plant))[0].replies[0].id;
+  await ask(plant, { action: 'close', post: id });
+  await ask(plant, { action: 'accept', post: id, reply }, 409);
+  const [history] = await ask(shop);
+  assert.ok(history.closed);
+  assert.equal(history.accepted, null);
+  assert.equal(history.contact, undefined);
+  assert.equal(history.replies[0].id, reply);
+  assert.deepEqual(await ask(visitor), []);
+});
