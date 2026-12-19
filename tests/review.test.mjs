@@ -30,3 +30,18 @@ test('a missing input file sets a failure status without a report', () => {
   assert.equal(run.stdout, '');
   assert.ok(run.stderr.includes('no-such-template.csv'));
 });
+
+test('tabular rows can arrive on standard input', () => {
+  const run = check(['-'], 'Qty\tName\tSKU\n3\tRoller chain\t08B-1');
+  assert.equal(run.status, 0, run.stderr);
+  const report = JSON.parse(run.stdout);
+  assert.equal(report.totalUnits, 3);
+  assert.equal(report.items[0].code, '08B-1');
+});
+
+test('validation errors keep the line number and leave stdout empty', () => {
+  const run = check(['-'], 'Name,Qty\nValve,3\nBelt,-1');
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /line 3/);
+  assert.equal(run.stdout, '');
+});
